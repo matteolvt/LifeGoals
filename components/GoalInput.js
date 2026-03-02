@@ -4,7 +4,6 @@ import { GoalsContext } from '../context/GoalContext';
 
 export default function GoalInput() {
   const [enteredText, setEnteredText] = useState('');
-  
   const { addGoal } = useContext(GoalsContext);
 
   const handleAddGoal = () => {

@@ -17,7 +17,6 @@ const getStatusDisplay = (status) => {
 export default function GoalItem({ item }) {
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(item.text);
-
   const { deleteGoal, cycleGoalStatus, editGoalText } = useContext(GoalsContext);
 
   const handleSaveEdit = () => {
