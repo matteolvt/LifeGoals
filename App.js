@@ -1,71 +1,39 @@
-import React, { useState } from 'react';
+import React, { useContext } from 'react';
 import { StyleSheet, View, FlatList, Text, SafeAreaView } from 'react-native';
+import { GoalsProvider, GoalsContext } from './context/GoalContext';
 import GoalInput from './components/GoalInput';
 import GoalItem from './components/GoalItem';
 
-export default function App() {
-  const [goals, setGoals] = useState([]);
-
-  // Créer un objectif avec le statut par défaut
-  const addGoal = (text) => {
-    setGoals((currentGoals) => [
-      ...currentGoals,
-      { id: Math.random().toString(), text: text, status: 'IN_PROGRESS' },
-    ]);
-  };
-
-  const deleteGoal = (id) => {
-    setGoals((currentGoals) => currentGoals.filter((goal) => goal.id !== id));
-  };
-
-  // Logique de cycle pour les 3 statuts
-  const cycleGoalStatus = (id) => {
-    setGoals((currentGoals) =>
-      currentGoals.map((goal) => {
-        if (goal.id !== id) return goal;
-        
-        let newStatus;
-        if (goal.status === 'IN_PROGRESS') newStatus = 'COMPLETED';
-        else if (goal.status === 'COMPLETED') newStatus = 'ABANDONED';
-        else newStatus = 'IN_PROGRESS';
-        
-        return { ...goal, status: newStatus };
-      })
-    );
-  };
-
-  const editGoalText = (id, newText) => {
-    setGoals((currentGoals) =>
-      currentGoals.map((goal) =>
-        goal.id === id ? { ...goal, text: newText } : goal
-      )
-    );
-  };
+const MainScreen = () => {
+  const { goals } = useContext(GoalsContext);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
-        <Text style={styles.title}>Mes LifeGoals 🎯</Text>
-        
-        <GoalInput onAddGoal={addGoal} />
-        
-        <View style={styles.listContainer}>
-          <FlatList
-            data={goals}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <GoalItem
-                item={item}
-                onDelete={deleteGoal}
-                onCycleStatus={cycleGoalStatus}
-                onEdit={editGoalText}
-              />
-            )}
-            ListEmptyComponent={<Text style={styles.emptyText}>Afait ucun objectif pour le moment. À toi de jouer !</Text>}
-          />
-        </View>
+    <View style={styles.container}>
+      <Text style={styles.title}>LifeGoals</Text>
+      
+      <GoalInput />
+      
+      <View style={styles.listContainer}>
+        <FlatList
+          data={goals}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => <GoalItem item={item} />}
+          ListEmptyComponent={
+            <Text style={styles.emptyText}>Aucun objectif pour le moment. À toi de jouer !</Text>
+          }
+        />
       </View>
-    </SafeAreaView>
+    </View>
+  );
+};
+
+export default function App() {
+  return (
+    <GoalsProvider>
+      <SafeAreaView style={styles.safeArea}>
+        <MainScreen />
+      </SafeAreaView>
+    </GoalsProvider>
   );
 }
 

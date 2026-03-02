@@ -1,15 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { View, TextInput, Button, StyleSheet, Alert } from 'react-native';
+import { GoalsContext } from '../context/GoalContext';
 
-export default function GoalInput({ onAddGoal }) {
+export default function GoalInput() {
   const [enteredText, setEnteredText] = useState('');
+  
+  const { addGoal } = useContext(GoalsContext);
 
   const handleAddGoal = () => {
     if (enteredText.trim().length === 0) {
       Alert.alert("Erreur", "Ton objectif ne peut pas être vide !");
       return;
     }
-    onAddGoal(enteredText);
+    addGoal(enteredText);
     setEnteredText('');
   };
 

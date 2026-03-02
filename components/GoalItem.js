@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { View, Text, TextInput, Button, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { GoalsContext } from '../context/GoalContext';
 
-// Fonction utilitaire pour gérer l'affichage dynamique selon le statut
 const getStatusDisplay = (status) => {
   switch(status) {
     case 'COMPLETED': 
@@ -14,24 +14,25 @@ const getStatusDisplay = (status) => {
   }
 };
 
-export default function GoalItem({ item, onDelete, onCycleStatus, onEdit }) {
+export default function GoalItem({ item }) {
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(item.text);
 
+  const { deleteGoal, cycleGoalStatus, editGoalText } = useContext(GoalsContext);
+
   const handleSaveEdit = () => {
     if (editText.trim().length === 0) return;
-    onEdit(item.id, editText);
+    editGoalText(item.id, editText);
     setIsEditing(false);
   };
 
-  // La fameuse confirmation avant de supprimer
   const confirmDelete = () => {
     Alert.alert(
       "Supprimer l'objectif",
       `Es-tu sûr de vouloir effacer "${item.text}" ?`,
       [
         { text: "Annuler", style: "cancel" },
-        { text: "Supprimer", style: "destructive", onPress: () => onDelete(item.id) }
+        { text: "Supprimer", style: "destructive", onPress: () => deleteGoal(item.id) }
       ]
     );
   };
@@ -48,8 +49,7 @@ export default function GoalItem({ item, onDelete, onCycleStatus, onEdit }) {
           autoFocus
         />
       ) : (
-        // Au clic sur le texte, on passe au statut suivant
-        <TouchableOpacity style={styles.textContainer} onPress={() => onCycleStatus(item.id)}>
+        <TouchableOpacity style={styles.textContainer} onPress={() => cycleGoalStatus(item.id)}>
           <Text style={[styles.goalText, statusDisplay.style]}>
             {statusDisplay.icon} {item.text}
           </Text>
@@ -62,7 +62,6 @@ export default function GoalItem({ item, onDelete, onCycleStatus, onEdit }) {
         ) : (
           <Button title="✏️" onPress={() => setIsEditing(true)} />
         )}
-        {/* On appelle confirmDelete au lieu de onDelete directement */}
         <Button title="❌" color="#f44336" onPress={confirmDelete} />
       </View>
     </View>
